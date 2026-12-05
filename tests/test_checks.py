@@ -7,6 +7,7 @@ def make_flat(size=100):
     return np.full((size,size,3),128,dtype=np.uint8)
 
 def test_flat_image_is_blurry():
+    # 1. A featureless gray square must FAIL, with score exactly 0.
     result = check_blur(make_flat())
     assert result.passed is False
     assert result.value == pytest.approx(0.0)
@@ -18,6 +19,7 @@ def make_checkerboard(size=200,square=20):
     return cv2.cvtColor(gray,cv2.COLOR_GRAY2BGR)
 
 def test_sharp_image_passes():
+    # 2. A checkerboard full of edges must PASS, labeled 'blur'.
     result = check_blur(make_checkerboard())
     assert result.passed is True
     assert result.name == 'blur'
@@ -26,10 +28,13 @@ def make_blurry(image,ksize=31):
     return cv2.GaussianBlur(image, (ksize,ksize),0)
 
 def test_blurry_image_fails():
+    # 3. The SAME checkerboard, blurred, must now FAIL: proves the tool reacts to blur, not to pattern.
     result = check_blur(make_blurry(make_checkerboard()))
     assert result.passed is False
     assert 'blurry' in result.reason
 
 def test_sharp_scores_higher_than_blurry():
+    # 4. The RAW score (no threshold) must rank sharp above blurred: proves the measurement itself works.
     sharp = make_checkerboard()
     assert blur_score(sharp) > blur_score(make_blurry(sharp))
+    

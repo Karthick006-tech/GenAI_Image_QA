@@ -9,6 +9,22 @@ class CheckResult:
     value : float
     reason : str
 
+class BaseCheck:
+    def __init__(self,name,threshold):
+        self.name = name
+        self.threshold = threshold
+
+class BlurCheck(BaseCheck):
+    def run(self,image):
+        score = blur_score(image)
+        passed = score>=self.threshold
+        if passed:
+            reason = 'sharp'
+        else:
+            reason = f'blurry (score :{score:.1f} < {self.threshold})'
+        return CheckResult(name = self.name,passed=passed,value = score,reason = reason)
+    
+
 def load_image(path):
     image = cv2.imread(str(path))
     if image is None:
@@ -21,12 +37,6 @@ def blur_score(image):
     return float(laplacian.var())
 
 def check_blur(image,threshold = 100.0):
-    score = blur_score(image)
-    passed = score >= threshold
-    if passed:
-        reason = 'sharp'
-    else:
-        reason = f'blurry (score {score:.1f} < {threshold})'
-    return CheckResult(name='blur',passed=passed,value=score,reason=reason)
+    return BlurCheck('blur',threshold).run(image)
 
 
