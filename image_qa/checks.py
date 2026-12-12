@@ -23,6 +23,19 @@ class BlurCheck(BaseCheck):
         else:
             reason = f'blurry (score :{score:.1f} < {self.threshold})'
         return CheckResult(name = self.name,passed=passed,value = score,reason = reason)
+
+class ResolutionCheck(BaseCheck):
+    def run(self,image):
+        height,width,_ = image.shape
+        shorter_side = min(height,width)
+        passed = shorter_side >= self.threshold
+        if passed:
+            reason = 'Image has enough pixels in both Height and Width'
+        else:
+            reason  = f'small image (Resolution :{height}x{width} < {self.threshold})'
+        return CheckResult(name = self.name,passed = passed,value = shorter_side,reason = reason)
+
+
     
 
 def load_image(path):
